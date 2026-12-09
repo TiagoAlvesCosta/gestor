@@ -34,7 +34,7 @@ function data_br($d){ return $d? date('d/m/Y H:i',strtotime($d)) : '—'; }
 function topo($t){
   $u=user();
   echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($t).'</title><link rel="stylesheet" href="style.css"><header><b>Gerenciador de Tarefas</b>';
-  if($u) echo '<nav><a href="index.php">Tarefas</a><a href="tarefa_form.php">+ Nova</a>'.($u['perfil']==='admin'?'<a href="usuarios.php">Usuários</a>':'').'<span>'.h($u['nome']).' · <a href="logout.php">Sair</a></span></nav>';
+  if($u) echo '<nav><div class="menu"><a href="index.php">Tarefas &#9662;</a><div class="sub"><a href="minhas.php">Minhas tarefas</a></div></div><a href="tarefa_form.php">+ Nova</a>'.($u['perfil']==='admin'?'<a href="usuarios.php">Usuários</a>':'').'<span>'.h($u['nome']).' · <a href="logout.php">Sair</a></span></nav>';
   echo '</header><main>';
   if(!empty($_SESSION['aviso'])){ echo '<p class="aviso">'.h($_SESSION['aviso']).'</p>'; unset($_SESSION['aviso']); }
 }
