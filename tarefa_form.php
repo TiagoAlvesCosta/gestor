@@ -9,7 +9,7 @@
 require 'config.php'; exige_login(); $u=user();
 // // id = 0 → criação | id > 0 → edição.
 $id=(int)($_GET['id']??0);
-$t=['titulo'=>'','empresa'=>'','cliente'=>'','pedinte'=>'','descricao'=>'','status'=>'Pendente','criador'=>$u['nome']]; $anexos=[];
+$t=['titulo'=>'','empresa'=>'','cliente'=>'','pedinte'=>'','descricao'=>'','status'=>'Pendente','criador'=>$u['nome'],'prazo'=>preg_match('/^\d{4}-\d{2}-\d{2}$/',$_GET['prazo']??'')?$_GET['prazo']:'']; $anexos=[];
 if($id){
   $r=db()->prepare('SELECT t.*,c.nome criador FROM tarefas t JOIN usuarios c ON c.id=t.criada_por WHERE t.id=?'); $r->execute([$id]); $t=$r->fetch(); if(!$t) exit('Tarefa não encontrada');
   // // Autorização por recurso: o servidor revalida, mesmo que a interface esconda o botão.
@@ -20,13 +20,14 @@ $erro='';
 if($_SERVER['REQUEST_METHOD']==='POST' && csrf_ok()){
   // // Validação no servidor (o 'required' do HTML é só conveniência). Status fora da whitelist cai em 'Pendente'.
   foreach(['titulo','empresa','cliente','descricao'] as $c) $t[$c]=trim($_POST[$c]??'');
+  $t['prazo']=preg_match('/^\d{4}-\d{2}-\d{2}$/',$_POST['prazo']??'')?$_POST['prazo']:null;
   $t['status']=in_array($_POST['status']??'',STATUS)?$_POST['status']:'Pendente';
   if(!$t['titulo']||!$t['empresa']||!$t['cliente']) $erro='Preencha título, empresa e cliente.';
   else {
     $v=[$t['titulo'],$t['empresa'],$t['cliente'],$t['descricao'],$t['status']];
     if($id){
       // // UPDATE: ordem do SET importa (status_alterado_em antes de status); concluida_em mantém a data original se já concluída.
-      db()->prepare("UPDATE tarefas SET titulo=?,empresa=?,cliente=?,descricao=?,status_alterado_em=IF(status<>?,NOW(),status_alterado_em),status=?,concluida_em=CASE WHEN ?='Concluído' THEN COALESCE(concluida_em,NOW()) ELSE NULL END WHERE id=?")->execute([$t['titulo'],$t['empresa'],$t['cliente'],$t['descricao'],$t['status'],$t['status'],$t['status'],$id]);
+      db()->prepare("UPDATE tarefas SET titulo=?,empresa=?,cliente=?,descricao=?,prazo=?,status_alterado_em=IF(status<>?,NOW(),status_alterado_em),status=?,concluida_em=CASE WHEN ?='Concluído' THEN COALESCE(concluida_em,NOW()) ELSE NULL END WHERE id=?")->execute([$t['titulo'],$t['empresa'],$t['cliente'],$t['descricao'],$t['prazo'],$t['status'],$t['status'],$t['status'],$id]);
       // // Remoção de anexos escopada à tarefa (AND tarefa_id): impede apagar anexo de outra tarefa forjando o ID.
       foreach($_POST['rm']??[] as $aid){
         $s=db()->prepare('SELECT arquivo FROM anexos WHERE id=? AND tarefa_id=?'); $s->execute([(int)$aid,$id]);
@@ -34,7 +35,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && csrf_ok()){
       }
     } else {
       // // INSERT: 'pedinte' é coluna legada (NOT NULL) e recebe o nome do criador; criada_por é a fonte oficial.
-      db()->prepare("INSERT INTO tarefas(titulo,empresa,cliente,descricao,status,pedinte,criada_por,concluida_em,status_alterado_em) VALUES(?,?,?,?,?,?,?,IF(?='Concluído',NOW(),NULL),NOW())")->execute([...$v,$u['nome'],$u['id'],$t['status']]);
+      db()->prepare("INSERT INTO tarefas(titulo,empresa,cliente,descricao,status,pedinte,criada_por,concluida_em,status_alterado_em,prazo) VALUES(?,?,?,?,?,?,?,IF(?='Concluído',NOW(),NULL),NOW(),?)")->execute([...$v,$u['nome'],$u['id'],$t['status'],$t['prazo']]);
       $id=(int)db()->lastInsertId();
     }
     $e=salvar_anexos($id); if($e) $_SESSION['aviso']='Salvo, mas: '.$e;
@@ -53,6 +54,7 @@ topo($id?'Editar tarefa':'Nova tarefa'); ?>
     <label>Colaborador<input value="<?= h($t['criador']) ?>" readonly></label>
   </div>
   <label>Status<select name="status"><?php foreach(STATUS as $s) echo '<option'.($t['status']===$s?' selected':'').'>'.$s.'</option>'; ?></select></label>
+  <label>Prazo<input type="date" name="prazo" value="<?= h($t['prazo']??'') ?>"></label>
   <label>Descrição (texto e números)<textarea name="descricao" rows="8"><?= h($t['descricao']) ?></textarea></label>
   <?php foreach($anexos as $a) echo '<label class="chk"><input type="checkbox" name="rm[]" value="'.$a['id'].'"> Remover '.h($a['nome_original']).'</label>'; ?>
   <label>Fotos e vídeos (até 10 MB cada)<input type="file" name="anexos[]" multiple accept="image/*,video/*"></label>

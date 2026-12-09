@@ -23,6 +23,7 @@ topo('Tarefa #'.$id); ?>
     <div><dt>Empresa</dt><dd><?= h($t['empresa']) ?></dd></div>
     <div><dt>Cliente</dt><dd><?= h($t['cliente']) ?></dd></div>
     <div><dt>Criador da tarefa</dt><dd><?= h($t['criador']) ?></dd></div>
+    <div><dt>Prazo</dt><dd><?= $t['prazo'] ? date('d/m/Y',strtotime($t['prazo'])) : '—' ?></dd></div>
     <div><dt>Data de criação</dt><dd><?= data_br($t['criada_em']) ?></dd></div>
     <div><dt>Última alteração de status</dt><dd><?= data_br($t['status_alterado_em'] ?? $t['criada_em']) ?></dd></div>
     <div><dt>Data de conclusão</dt><dd><?= data_br($t['concluida_em']) ?></dd></div>

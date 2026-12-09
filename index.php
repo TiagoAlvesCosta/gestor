@@ -2,23 +2,14 @@
 /**
  * index.php — Painel de tarefas (Quadro Kanban e Lista)
  *
- * Responsabilidades: filtros, ordenação, persistência da visão inicial por usuário e renderização das duas visões.
- * Estado do filtro: GET (?f=1) sobrepõe a visão salva em usuarios.filtro_padrao (JSON).
- * Escrita: só o POST de "salvar visão"; mudanças de status/ordem no quadro vão por AJAX para mover.php.
+ * Responsabilidades: filtros, ordenação e renderização das duas visões (Quadro e Lista).
+ * Estado do filtro: fica só na URL (?f=1&...), sem nada salvo no servidor; sem filtros, abre o Quadro completo.
+ * Escrita: nenhuma nesta página; mudanças de status/ordem no quadro vão por AJAX para mover.php.
  */
 require 'config.php'; exige_login(); $u=user();
-// // Whitelist dos filtros persistíveis (evita gravar chaves arbitrárias em filtro_padrao).
-$campos=['criador','empresa','cliente','status','data','vis','ord','dir'];
-// // Ação POST: salvar visão inicial. Padrão PRG (redireciona após gravar, evitando reenvio ao atualizar).
-if($_SERVER['REQUEST_METHOD']==='POST' && csrf_ok()){
-  $f=array_intersect_key($_POST,array_flip($campos));
-  db()->prepare('UPDATE usuarios SET filtro_padrao=? WHERE id=?')->execute([json_encode($f),$u['id']]);
-  $_SESSION['aviso']='Visão inicial salva.'; header('Location: index.php?f=1&'.http_build_query($f)); exit;
-}
-// // Resolve o filtro ativo: URL com ?f=1 manda; senão carrega a visão salva do usuário.
-if(isset($_GET['f'])) $F=$_GET;
-else { $r=db()->prepare('SELECT filtro_padrao FROM usuarios WHERE id=?'); $r->execute([$u['id']]); $F=json_decode($r->fetchColumn()?:'[]',true)?:[]; }
-// // Modo de visualização restrito por whitelist (quadro | lista).
+// // Filtro ativo = parâmetros da URL (?f=1&...). Cada valor é validado ou escapado no ponto onde é usado.
+$F=$_GET;
+// Modo de visualização restrito por whitelist (quadro | lista).
 $vis=($F['vis']??'quadro')==='lista'?'lista':'quadro';
 // // WHERE dinâmico: condições e parâmetros posicionais montados em paralelo (input nunca é concatenado ao SQL).
 $w=[]; $p=[];
@@ -44,8 +35,7 @@ topo('Tarefas'); ?>
   <label>Cliente<input name="cliente" value="<?= h($F['cliente']??'') ?>"></label>
   <label>Status<select name="status"><option value="">Todos</option><?php foreach(STATUS as $s) echo '<option'.(($F['status']??'')===$s?' selected':'').'>'.$s.'</option>'; ?></select></label>
   <label>Criada ou concluída de<input type="date" name="data" value="<?= h($F['data']??'') ?>"></label>
-  <div class="acoes"><button>Filtrar</button> <a href="?f=1">Limpar</a>
-  <button type="submit" formmethod="post" name="csrf" value="<?= csrf() ?>" title="Usa estes filtros ao abrir o sistema">Salvar como minha visão inicial</button></div>
+  <div class="acoes"><button>Filtrar</button> <a href="?f=1">Limpar</a></div>
 </form>
 <p><?= count($rows) ?> tarefa(s)</p>
 <div class="vis"><?php foreach(['quadro'=>'Quadro','lista'=>'Lista'] as $k=>$rot) echo '<a class="'.($vis===$k?'on':'').'" href="?'.h(http_build_query(array_merge($F,['f'=>1,'vis'=>$k]))).'">'.$rot.'</a>'; ?></div>
