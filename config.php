@@ -3,7 +3,7 @@ const DB_HOST='localhost', DB_NAME='gestor_tarefas', DB_USER='root', DB_PASS='';
 const MAX_UPLOAD=10*1024*1024;
 const STATUS=['Pendente','Em produção','Concluído','Cancelado'];
 session_start();
-function db(): PDO { static $p; return $p ??= new PDO('mysql:host='.DB_HOST.';dbname='.DB_NAME.';charset=utf8mb4',DB_USER,DB_PASS,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]); }
+function db(): PDO { static $p; return $p ??= new PDO('mysql:host='.DB_HOST.';port=3307;dbname=';charset=utf8mb4',DB_USER,DB_PASS,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]); }
 function h($s){ return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8'); }
 function user(){ return $_SESSION['u']??null; }
 function exige_login(){ if(!user()){ header('Location: login.php'); exit; } }
@@ -14,7 +14,7 @@ function data_br($d){ return $d? date('d/m/Y H:i',strtotime($d)) : '—'; }
 function topo($t){
   $u=user();
   echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($t).'</title><link rel="stylesheet" href="style.css"><header><b>Gestor de Tarefas</b>';
-  if($u) echo '<nav><a href="index.php">Tarefas</a><a href="tarefa_form.php">+ Nova</a>'.($u['perfil']==='admin'?'<a href="usuarios.php">Usuários</a>':'').'<span>'.h($u['nome']).' · <a href="logout.php">Sair</a></span></nav>';
+  if($u) echo '<nav><a href="index.php">Tarefas</a><a href="tarefa_form.php">+ Nova</a>'.($u['perfil']==='admin'?'<a href="usuarios.php">Usuários</a>':'').'<span>'.h($u['nome']).' · <a href="trocar_senha.php">Minha senha</a> · <a href="logout.php">Sair</a></span></nav>';
   echo '</header><main>';
   if(!empty($_SESSION['aviso'])){ echo '<p class="aviso">'.h($_SESSION['aviso']).'</p>'; unset($_SESSION['aviso']); }
 }
