@@ -41,9 +41,9 @@ topo('Tarefas'); ?>
 <div class="vis"><?php foreach(['quadro'=>'Quadro','lista'=>'Lista'] as $k=>$rot) echo '<a class="'.($vis===$k?'on':'').'" href="?'.h(http_build_query(array_merge($F,['f'=>1,'vis'=>$k]))).'">'.$rot.'</a>'; ?></div>
 <?php if($vis==='lista'): ?>
 <div class="rolar"><table>
-<tr><th><?= ordem('id','#') ?></th><th><?= ordem('titulo','Título') ?></th><th><?= ordem('empresa','Empresa') ?></th><th><?= ordem('cliente','Cliente') ?></th><th><?= ordem('criador','Criador') ?></th><th><?= ordem('status','Status') ?></th><th><?= ordem('criada','Criada') ?></th><th><?= ordem('concluida','Concluída') ?></th></tr>
+<tr><th><?= ordem('titulo','Título') ?></th><th><?= ordem('empresa','Empresa') ?></th><th><?= ordem('cliente','Cliente') ?></th><th><?= ordem('criador','Criador') ?></th><th><?= ordem('status','Status') ?></th><th><?= ordem('criada','Criada') ?></th><th><?= ordem('concluida','Concluída') ?></th></tr>
 <?php foreach($rows as $t): ?>
-<tr><td><?= $t['id'] ?></td><td><a href="tarefa_ver.php?id=<?= $t['id'] ?>"><?= h($t['titulo']) ?></a></td><td><?= h($t['empresa']) ?></td><td><?= h($t['cliente']) ?></td><td><?= h($t['criador']) ?></td><td><span class="st s<?= array_search($t['status'],STATUS) ?>"><?= $t['status'] ?></span></td><td><?= data_br($t['criada_em']) ?></td><td><?= data_br($t['concluida_em']) ?></td></tr>
+<tr><td><a href="tarefa_ver.php?id=<?= $t['id'] ?>"><?= h($t['titulo']) ?></a></td><td><?= h($t['empresa']) ?></td><td><?= h($t['cliente']) ?></td><td><?= h($t['criador']) ?></td><td><span class="st s<?= array_search($t['status'],STATUS) ?>"><?= $t['status'] ?></span></td><td><?= data_br($t['criada_em']) ?></td><td><?= data_br($t['concluida_em']) ?></td></tr>
 <?php endforeach; ?>
 </table></div>
 <?php else:
@@ -54,7 +54,7 @@ $grupos=[]; foreach(STATUS as $st) $grupos[$st]=[]; foreach($rows as $t) $grupos
     <h3><span class="st s<?= $i ?>"><?= $st ?></span> <small class="qtd"><?= count($grupos[$st]) ?></small></h3>
     <div class="cards">
     <?php foreach($grupos[$st] as $t): $pode=$u['perfil']==='admin'||$t['criada_por']==$u['id']; ?>
-      <article class="cartao<?= $pode?' arrasta':'' ?>" draggable="<?= $pode?'true':'false' ?>" data-id="<?= $t['id'] ?>" onclick="if(!event.target.closest('a'))location='tarefa_ver.php?id=<?= $t['id'] ?>'">
+      <article class="cartao<?= $pode?' arrasta':'' ?>" draggable="<?= $pode?'true':'false' ?>" data-id="<?= $t['id'] ?>">
         <a href="tarefa_ver.php?id=<?= $t['id'] ?>"><?= h($t['titulo']) ?></a>
         <p><?= h($t['empresa']) ?> · <?= h($t['cliente']) ?></p>
         <small><?= h($t['criador']) ?> · <?= date('d/m/Y',strtotime($t['criada_em'])) ?></small>
@@ -113,4 +113,5 @@ $grupos=[]; foreach(STATUS as $st) $grupos[$st]=[]; foreach($rows as $t) $grupos
 })();
 </script>
 <?php endif; ?>
+<script src="modal.js?v=<?= filemtime(__DIR__.'/modal.js') ?>"></script>
 <?php rodape();

@@ -425,21 +425,44 @@ th a {
 }
 
 /* === 12. Minhas tarefas — quadro por prazo; Concluído/Cancelado recolhem em faixas verticais === */
+/* Página "Minhas tarefas": ocupa a largura toda e a altura restante da tela (cabeçalho + título ≈ 160px). */
+main:has(.quadro.minhas) {
+  max-width: none;
+  padding: 0 24px;
+}
+
 .quadro.minhas {
   display: flex;
-  gap: 12px;
+  gap: 16px;
+  align-items: stretch;   /* todas as colunas com a mesma altura */
+  height: calc(100vh - 160px);
+  min-height: 420px;
   overflow-x: auto;
-  align-items: flex-start;
 }
 
 .minhas .coluna {
-  flex: 1 0 230px;
+  flex: 1 1 0;            /* as 5 colunas de prazo dividem a largura por igual */
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
   position: relative;
 }
 
+.minhas .corpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.minhas .cards {
+  flex: 1;
+  overflow-y: auto;       /* muitas tarefas rolam dentro da coluna */
+}
+
 .minhas .coluna.recolhida {
-  flex: 0 0 46px;
-  min-height: 220px;
+  flex: 0 0 46px;         /* faixa recolhida: estreita, mas com a mesma altura das demais */
+  min-width: 46px;
   padding: 40px 0 10px;
   cursor: pointer;
 }
@@ -476,7 +499,14 @@ th a {
 
 .mais {
   margin-left: auto;
-  padding: 0 8px;
+  display: inline-flex;     /* círculo perfeito: largura = altura */
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  line-height: 1;
   border-radius: 50%;
   background: var(--menu);
   color: #fff;
@@ -515,3 +545,206 @@ small.atraso { color: #c0392b; font-weight: 600; }
 .menu:focus-within .sub { display: block; }
 
 .menu .sub a { display: block; }
+
+/* === 14. Caixa flutuante (modal) com o detalhe da tarefa === */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 50;
+}
+
+.modal.on { display: flex; }
+
+.modal .caixa {
+  position: relative;
+  width: min(920px, 100%);   /* comentários (320px) + detalhe (~580px); a altura se ajusta ao conteúdo */
+  max-height: 90vh;          /* conteúdo maior que a tela rola dentro da caixa */
+  overflow: auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.modal .card {
+  margin: 0;
+  box-shadow: none;
+}
+
+.modal .x {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  padding: 0 8px;
+  font-size: 24px;
+  line-height: 1.2;
+  background: none;
+  color: #555;
+}
+
+.modal .x:hover { color: #000; }
+.modal .carregando { padding: 24px; }
+body.sem-rolagem { overflow: hidden; }
+
+/* Dentro da caixa: metadados em 2 colunas, texto longo quebra e mídia nunca passa da largura */
+.modal .info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.modal .desc { overflow-wrap: anywhere; }
+.modal .midia img,
+.modal .midia video { max-width: 100%; }
+
+/* === 15. Comentários na caixa flutuante (painel à esquerda do detalhe) === */
+.modal-corpo { display: flex; align-items: stretch; }
+.detalhe { flex: 1; min-width: 0; }
+
+.comentarios {
+  flex: 0 0 320px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: #f7f8fa;
+  border-right: 1px solid #e3e3e3;
+}
+
+.comentarios h3 { margin: 4px 0 12px; }
+
+.lista-com {
+  flex: 1 1 auto;
+  min-height: 120px;
+  max-height: 50vh;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.lista-com .vazio { color: #777; font-size: 14px; }
+
+.com {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+}
+
+.com-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+.com-txt { margin-top: 4px; font-size: 14px; overflow-wrap: anywhere; }
+.novo-comentario textarea { resize: vertical; }
+.novo-comentario button { margin-top: 6px; }
+
+@media (max-width: 760px) {
+  .modal-corpo { flex-direction: column; }
+  .comentarios { order: 2; flex-basis: auto; border-right: 0; border-top: 1px solid #e3e3e3; }
+}
+
+/* === 16. Calendário mensal === */
+main:has(.cal) { max-width: 1400px; }
+
+.cal-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.cal-topo h2 { margin: 0; min-width: 190px; text-align: center; }
+.cal-topo .btn { background: var(--menu); }
+
+.cal-filtro { margin-left: auto; display: flex; gap: 6px; }
+
+.cal-filtro a {
+  padding: 6px 14px;
+  border-radius: 5px;
+  background: #dfe4ea;
+  color: #222;
+  text-decoration: none;
+}
+
+.cal-filtro a.on { background: var(--menu); color: #fff; }
+
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: #d5dae1;
+  border: 1px solid #d5dae1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.cal-sem { padding: 8px; background: #eef1f5; font-size: 13px; font-weight: 600; text-align: center; }
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 112px;
+  padding: 6px;
+  background: #fff;
+}
+
+.dia.fora { background: #f6f7f9; color: #999; }
+.dia-topo { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.dia.hoje .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--menu);
+  color: #fff;
+}
+
+.novo {
+  display: inline-flex;     /* círculo perfeito: largura = altura */
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--menu);
+  color: #fff;
+  text-decoration: none;
+  opacity: 0.3;
+}
+
+.dia:hover .novo { opacity: 1; }
+
+.evento {
+  display: block;
+  padding: 3px 6px;
+  overflow: hidden;
+  border-left: 4px solid var(--c, #888);
+  border-radius: 4px;
+  background: #eef1f5;
+  color: #222;
+  font-size: 12px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evento:hover { filter: brightness(0.95); }
+
+/* Cores por status (mesma ordem de STATUS em config.php); concluída fica mais suave e cancelada riscada */
+.ev0 { --c: #888; }
+.ev1 { --c: #e08a00; }
+.ev2 { --c: #2e9e5b; opacity: 0.75; }
+.ev3 { --c: #c0392b; opacity: 0.7; text-decoration: line-through; }
+
+/* Caixa flutuante sem painel de comentários (calendário): largura do detalhe apenas */
+.modal .caixa.estreita { width: min(520px, 100%); }
+

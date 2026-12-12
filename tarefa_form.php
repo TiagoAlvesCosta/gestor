@@ -9,6 +9,8 @@
 require 'config.php'; exige_login(); $u=user();
 // // id = 0 → criação | id > 0 → edição.
 $id=(int)($_GET['id']??0);
+// volta=calendario: depois de salvar/cancelar, retorna ao calendário em vez da tela de detalhe.
+$volta=(($_GET['volta']??$_POST['volta']??'')==='calendario');
 $t=['titulo'=>'','empresa'=>'','cliente'=>'','pedinte'=>'','descricao'=>'','status'=>'Pendente','criador'=>$u['nome'],'prazo'=>preg_match('/^\d{4}-\d{2}-\d{2}$/',$_GET['prazo']??'')?$_GET['prazo']:'']; $anexos=[];
 if($id){
   $r=db()->prepare('SELECT t.*,c.nome criador FROM tarefas t JOIN usuarios c ON c.id=t.criada_por WHERE t.id=?'); $r->execute([$id]); $t=$r->fetch(); if(!$t) exit('Tarefa não encontrada');
@@ -39,14 +41,15 @@ if($_SERVER['REQUEST_METHOD']==='POST' && csrf_ok()){
       $id=(int)db()->lastInsertId();
     }
     $e=salvar_anexos($id); if($e) $_SESSION['aviso']='Salvo, mas: '.$e;
-    header("Location: tarefa_ver.php?id=$id"); exit;
+    header('Location: '.($volta?'calendario.php?mes='.substr($t['prazo']??date('Y-m-d'),0,7):"tarefa_ver.php?id=$id")); exit;
   }
 }
 topo($id?'Editar tarefa':'Nova tarefa'); ?>
 <form method="post" enctype="multipart/form-data" class="card">
-  <h2><?= $id?'Editar tarefa #'.$id:'Nova tarefa' ?></h2>
+  <h2><?= $id?'Editar tarefa':'Nova tarefa' ?></h2>
   <?php if($erro) echo '<p class="aviso">'.h($erro).'</p>'; ?>
   <input type="hidden" name="csrf" value="<?= csrf() ?>">
+  <?php if($volta) echo '<input type="hidden" name="volta" value="calendario">'; ?>
   <label>Título<input name="titulo" value="<?= h($t['titulo']) ?>" required></label>
   <div class="trio">
     <label>Empresa<input name="empresa" value="<?= h($t['empresa']) ?>" required></label>
@@ -58,6 +61,6 @@ topo($id?'Editar tarefa':'Nova tarefa'); ?>
   <label>Descrição (texto e números)<textarea name="descricao" rows="8"><?= h($t['descricao']) ?></textarea></label>
   <?php foreach($anexos as $a) echo '<label class="chk"><input type="checkbox" name="rm[]" value="'.$a['id'].'"> Remover '.h($a['nome_original']).'</label>'; ?>
   <label>Fotos e vídeos (até 10 MB cada)<input type="file" name="anexos[]" multiple accept="image/*,video/*"></label>
-  <button>Salvar</button> <a href="index.php">Cancelar</a>
+  <button>Salvar</button> <a href="<?= $volta?'calendario.php':'index.php' ?>">Cancelar</a>
 </form>
 <?php rodape();
