@@ -37,3 +37,42 @@ CREATE TABLE comentarios(
   FOREIGN KEY(usuario_id) REFERENCES usuarios(id),
   INDEX(tarefa_id, criado_em)
 );
+
+-- Chat (conversas diretas, grupos, mensagens e lista de amigos/bloqueados)
+CREATE TABLE conversas(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tipo ENUM('direto','grupo') NOT NULL,
+  nome VARCHAR(80) NULL,
+  chave VARCHAR(30) NULL UNIQUE,            -- só nas conversas diretas: "menorId_maiorId" (impede duplicar a conversa do par)
+  criada_por INT NOT NULL,
+  criada_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(criada_por) REFERENCES usuarios(id)
+);
+CREATE TABLE conversa_membros(
+  conversa_id INT NOT NULL,
+  usuario_id INT NOT NULL,
+  ultimo_lido_id INT NOT NULL DEFAULT 0,    -- última mensagem lida (base do contador de não lidas)
+  entrou_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(conversa_id, usuario_id),
+  FOREIGN KEY(conversa_id) REFERENCES conversas(id) ON DELETE CASCADE,
+  FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
+);
+CREATE TABLE mensagens(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  conversa_id INT NOT NULL,
+  usuario_id INT NOT NULL,
+  texto TEXT NOT NULL,
+  criada_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(conversa_id) REFERENCES conversas(id) ON DELETE CASCADE,
+  FOREIGN KEY(usuario_id) REFERENCES usuarios(id),
+  INDEX(conversa_id, id)
+);
+CREATE TABLE contatos(                      -- a lista de amigos/bloqueados de CADA usuário
+  usuario_id INT NOT NULL,
+  contato_id INT NOT NULL,
+  bloqueado TINYINT NOT NULL DEFAULT 0,
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(usuario_id, contato_id),
+  FOREIGN KEY(usuario_id) REFERENCES usuarios(id),
+  FOREIGN KEY(contato_id) REFERENCES usuarios(id)
+);
